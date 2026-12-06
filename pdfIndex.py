@@ -106,16 +106,16 @@ class App(tk.Tk):
         pad = {"padx": 6, "pady": 4}
         row = 0
 
-        tk.Label(self, text="Папка с PDF:").grid(row=row, column=0, sticky="w", **pad)
+        tk.Label(self, text="Папка с PDF:").grid(row=row, column=0, sticky="w", **pad)# type: ignore
         self.folder_var = tk.StringVar()
-        tk.Entry(self, textvariable=self.folder_var, width=70).grid(row=row, column=1, sticky="we", **pad)
-        tk.Button(self, text="Обзор…", command=self.choose_folder).grid(row=row, column=2, **pad)
+        tk.Entry(self, textvariable=self.folder_var, width=70).grid(row=row, column=1, sticky="we", **pad)# type: ignore
+        tk.Button(self, text="Обзор…", command=self.choose_folder).grid(row=row, column=2, **pad)# type: ignore
         row += 1
 
-        tk.Label(self, text="Файл настроек:").grid(row=row, column=0, sticky="w", **pad)
+        tk.Label(self, text="Файл настроек:").grid(row=row, column=0, sticky="w", **pad)# type: ignore
         self.settings_var = tk.StringVar(value=os.path.join(script_dir(), "settings.ini"))
-        tk.Entry(self, textvariable=self.settings_var, width=70).grid(row=row, column=1, sticky="we", **pad)
-        tk.Button(self, text="Обзор…", command=self.choose_settings).grid(row=row, column=2, **pad)
+        tk.Entry(self, textvariable=self.settings_var, width=70).grid(row=row, column=1, sticky="we", **pad) # type: ignore
+        tk.Button(self, text="Обзор…", command=self.choose_settings).grid(row=row, column=2, **pad)# type: ignore
         row += 1
 
         tk.Label(
@@ -123,16 +123,16 @@ class App(tk.Tk):
             text="settings.ini, секция [AI]: server, api_key, model, prompt или prompt_file "
                 "(по умолчанию prompt.txt). Прокси игнорируется.",
             fg="gray", wraplength=720, justify="left",
-        ).grid(row=row, column=0, columnspan=3, sticky="w", **pad)
+        ).grid(row=row, column=0, columnspan=3, sticky="w", **pad) # type: ignore
         row += 1
 
         self.dry_run_var = tk.BooleanVar(value=False)
         tk.Checkbutton(self, text="Пробный прогон (dry run, без записи в БД)",
-                       variable=self.dry_run_var).grid(row=row, column=0, columnspan=3, sticky="w", **pad)
+                       variable=self.dry_run_var).grid(row=row, column=0, columnspan=3, sticky="w", **pad) # type: ignore
         row += 1
 
         btn_frame = tk.Frame(self)
-        btn_frame.grid(row=row, column=0, columnspan=3, sticky="we", **pad)
+        btn_frame.grid(row=row, column=0, columnspan=3, sticky="we", **pad)  # type: ignore
         row += 1
 
         self.run_btn = tk.Button(btn_frame, text="Запуск", command=self.start, height=2)
@@ -145,7 +145,7 @@ class App(tk.Tk):
         self.stop_event = threading.Event()
 
         self.log_widget = scrolledtext.ScrolledText(self, height=18, state="disabled")
-        self.log_widget.grid(row=row, column=0, columnspan=3, sticky="nsew", **pad)
+        self.log_widget.grid(row=row, column=0, columnspan=3, sticky="nsew", **pad) # type: ignore
 
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(row, weight=1)
@@ -163,8 +163,10 @@ class App(tk.Tk):
             self.settings_var.set(p)
 
     def log(self, msg):
+        from datetime import datetime
+
         self.log_widget.configure(state="normal")
-        self.log_widget.insert("end", msg)
+        self.log_widget.insert("end", datetime.now().strftime("%H:%M:%S")+" "+ msg)
         self.log_widget.see("end")
         self.log_widget.configure(state="disabled")
 

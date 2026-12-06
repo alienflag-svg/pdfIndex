@@ -6,7 +6,12 @@
 import json
 import httpx
 import os
+from httpx2 import Client
 from openai import OpenAI
+import threading
+import re
+import sys
+import shutil
 
 
 RESPONSE_SCHEMA = {
@@ -54,7 +59,7 @@ def load_settings(path, log):
     import configparser
 
     parser = configparser.ConfigParser(interpolation=None)
-    parser.optionxform = str  # сохраняем регистр ключей
+    parser.optionxform = str  # type: ignore # сохраняем регистр ключей
     try:
         with open(path, "r", encoding="utf-8") as f:
             parser.read_file(f)
@@ -125,11 +130,11 @@ def ask(text, cfg, log):
     иначе запросы к локальным серверам падают.
     """
     try:
-        http_client = httpx.Client(trust_env=False, timeout=120.0)
+        http_client = httpx.Client(trust_env=False, timeout=600.0)
         client = OpenAI(
             base_url=cfg["server"],
             api_key=cfg["api_key"],
-            http_client=http_client,
+            http_client=http_client, # type: ignore
         )
         response = client.chat.completions.create(
             model=cfg["model"],

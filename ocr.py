@@ -32,7 +32,7 @@ def extract_text(pdf_path, stop_event=None):
         return None
 
     try:
-        text = "\n".join(page.get_text("text") for page in doc)
+        text = "\n".join(page.get_text("text") for page in doc) # type: ignore
         if text.strip():
             return text
 
